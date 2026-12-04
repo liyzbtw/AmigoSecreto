@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amigo Secreto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh;
+    background: radial-gradient(circle at 20% 0%, #1f5140, #0f2a21 65%) fixed;
+    color: #2b2420; font-family: 'Nunito', system-ui, sans-serif;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 32px 16px 48px;
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none; opacity: .18;
+    background-image:
+      radial-gradient(#fff 1.5px, transparent 2px),
+      radial-gradient(#fff 1px, transparent 1.5px);
+    background-size: 90px 90px, 50px 50px;
+    background-position: 0 0, 25px 35px;
+  }
+  .topo { text-align: center; color: #fbf6ec; margin-bottom: 22px; position: relative; }
+  .laco { font-size: 2.6rem; }
+  h1 { font-family: 'Fraunces', serif; font-size: clamp(2.2rem, 7vw, 3.2rem); margin: .1em 0 0; }
+  .sub { margin: 4px 0 0; opacity: .8; }
+  h2 { font-family: 'Fraunces', serif; font-size: 1.4rem; margin: 0 0 12px; }
+
+  .card {
+    background: #fbf6ec; border-radius: 18px; padding: 26px;
+    width: 100%; max-width: 520px; position: relative;
+    border-top: 8px solid #c8372d;
+    box-shadow: 0 20px 50px rgba(0,0,0,.35);
+  }
+  [hidden] { display: none !important; }
+
+  label { display: block; font-weight: 700; font-size: .9rem; margin-bottom: 14px; color: #5a4a3f; }
+  label small { font-weight: 400; }
+  input, textarea {
+    width: 100%; margin-top: 6px; padding: 12px 14px;
+    border: 2px solid #e4d9c6; border-radius: 10px; font: inherit; background: #fff; color: #2b2420;
+  }
+  textarea { resize: vertical; }
+  input:focus, textarea:focus { outline: none; border-color: #c8372d; }
+  .linha { display: flex; gap: 12px; }
+  .linha label { flex: 1; }
+  .contador { font-size: .85rem; color: #7a6a5d; margin-top: -8px; }
+
+  button, .botao {
+    font: inherit; font-weight: 800; cursor: pointer; border: none;
+    border-radius: 12px; padding: 14px 18px; text-decoration: none; display: inline-block; text-align: center;
+  }
+  .principal { background: #c8372d; color: #fff; }
+  .principal:hover { background: #a92c23; }
+  .secundario { background: transparent; color: #1f5140; border: 2px solid #1f5140; }
+  .secundario:hover { background: #1f5140; color: #fff; }
+  .botoes { display: grid; gap: 10px; margin-top: 8px; }
+
+  .erro { color: #c8372d; font-weight: 700; min-height: 1.3em; margin: 8px 0 4px; }
+  .dica { font-size: .85rem; color: #7a6a5d; text-align: center; margin: 14px 0 0; }
+  .aviso { background: #fff4d6; border-left: 4px solid #e3b04b; padding: 10px 12px; border-radius: 8px; font-size: .9rem; margin: 0 0 12px; }
+
+  .lista { list-style: none; padding: 0; margin: 0 0 18px; }
+  .lista li {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    padding: 12px 0; border-bottom: 1px dashed #e4d9c6;
+  }
+  .lista .nome { font-weight: 800; }
+  .acoes { display: flex; gap: 6px; }
+  .acoes button, .acoes a { padding: 8px 12px; font-size: .85rem; border-radius: 8px; }
+  .copiar { background: #1f5140; color: #fff; }
+  .zap { background: #25d366; color: #fff; }
+  .copiado { background: #e3b04b !important; color: #2b2420 !important; }
+
+  .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; margin: 16px 0; }
+  .grade button { background: #fff; border: 2px solid #e4d9c6; color: #2b2420; }
+  .grade button:hover { border-color: #c8372d; }
+  .grade button.feito { opacity: .4; text-decoration: line-through; pointer-events: none; }
+
+  .revelar { text-align: center; }
+  .ola { font-family: 'Fraunces', serif; font-size: 1.8rem; margin: 0; }
+  .evento { color: #7a6a5d; margin: 4px 0 16px; }
+  .caixa {
+    display: block; width: 100%; margin: 14px 0; padding: 38px 16px; min-height: 120px;
+    background: repeating-linear-gradient(45deg, #c8372d 0 18px, #b02e25 18px 36px);
+    color: #fff; border-radius: 16px; position: relative; overflow: hidden;
+    transition: background .4s;
+  }
+  .caixa::before, .caixa::after { content: ""; position: absolute; background: #e3b04b; transition: opacity .3s; }
+  .caixa::before { left: 50%; top: 0; bottom: 0; width: 16px; transform: translateX(-50%); }
+  .caixa::after { top: 50%; left: 0; right: 0; height: 16px; transform: translateY(-50%); }
+  .caixa .toque {
+    position: relative; z-index: 1; background: #fbf6ec; color: #c8372d;
+    padding: 8px 14px; border-radius: 999px; font-size: .95rem; letter-spacing: .04em; text-transform: uppercase;
+  }
+  .caixa .sorteado { font-family: 'Fraunces', serif; font-size: 2.3rem; display: none; animation: surgir .5s ease-out; }
+  .caixa.aberta { background: #1f5140; cursor: default; }
+  .caixa.aberta::before, .caixa.aberta::after { opacity: 0; }
+  .caixa.aberta .toque { display: none; }
+  .caixa.aberta .sorteado { display: block; }
+  @keyframes surgir { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .info { color: #5a4a3f; margin: 0 0 16px; }
+
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 20; }
+  .modal .card { max-width: 380px; text-align: center; }
+
+  .floco { position: fixed; top: -20px; width: 10px; height: 14px; z-index: 50; pointer-events: none; animation: cair linear forwards; }
+  @keyframes cair { to { transform: translateY(110vh) rotate(720deg); } }
+
+  footer { color: #fbf6ec; opacity: .6; font-size: .8rem; text-align: center; margin-top: 22px; max-width: 520px; position: relative; }
+  @media (max-width: 420px) { .linha { flex-direction: column; gap: 0; } .card { padding: 20px; } }
+</style>
+</head>
+<body>
+
+<header class="topo">
+  <div class="laco">🎁</div>
+  <h1>Amigo Secreto</h1>
+  <p class="sub">ninguém tira a si mesmo, ninguém vê o sorteio dos outros</p>
+</header>
+
+<!-- 1. Montar o sorteio -->
+<section id="telaCriar" class="card" hidden>
+  <label>Nome do evento <small>(opcional)</small>
+    <input id="evento" placeholder="Natal da galera" maxlength="60">
+  </label>
+  <div class="linha">
+    <label>Valor <small>(opcional)</small><input id="valor" placeholder="R$ 50" maxlength="30"></label>
+    <label>Data <small>(opcional)</small><input id="data" placeholder="24/12" maxlength="30"></label>
+  </div>
+  <label>Participantes <small>(um por linha ou separados por vírgula)</small>
+    <textarea id="nomes" rows="8" placeholder="Ana&#10;Bruno&#10;Carla&#10;Diego"></textarea>
+  </label>
+  <div class="contador" id="contador">0 pessoas</div>
+  <p class="erro" id="erro"></p>
+  <div class="botoes">
+    <button id="bLinks" class="principal">Sortear e gerar um link para cada um</button>
+    <button id="bPresencial" class="secundario">Sortear e passar o celular (todo mundo junto)</button>
+  </div>
+  <p class="dica">Quem sorteia não vê o resultado, então pode participar também.</p>
+</section>
+
+<!-- 2. Links -->
+<section id="telaLinks" class="card" hidden>
+  <h2>Pronto! Mande cada link pra pessoa certa</h2>
+  <p class="aviso">⚠️ Não abra o link dos outros: cada link mostra o amigo secreto de UMA pessoa.<br>Mande todos antes de fechar esta página (se fechar, precisa sortear de novo).</p>
+  <p class="aviso" id="avisoLocal" hidden>Você abriu o arquivo direto do computador: esses links só funcionam no seu PC. Publique no GitHub Pages e sorteie por lá.</p>
+  <ul id="listaLinks" class="lista"></ul>
+  <button class="secundario bNovo">Fazer outro sorteio</button>
+</section>
+
+<!-- 3. Passar o celular -->
+<section id="telaPresencial" class="card" hidden>
+  <h2>Passe o celular</h2>
+  <p>Cada um toca no <b>próprio nome</b>, vê quem tirou e esconde antes de passar. Não recarregue a página!</p>
+  <div id="grade" class="grade"></div>
+  <p id="todosViram" class="aviso" hidden>🎄 Todo mundo já viu! Bom amigo secreto.</p>
+  <button class="secundario bNovo">Fazer outro sorteio</button>
+</section>
+
+<!-- 4. Revelar -->
+<section id="telaRevelar" class="card revelar" hidden>
+  <p class="ola" id="rOla"></p>
+  <p class="evento" id="rEvento"></p>
+  <p>Seu amigo secreto é...</p>
+  <button id="rCaixa" class="caixa" type="button">
+    <span class="toque">toque para abrir</span>
+    <span class="sorteado" id="rNome"></span>
+  </button>
+  <p class="info" id="rInfo"></p>
+  <button id="rEsconder" class="secundario" hidden>Esconder</button>
+  <p class="dica" id="rCriar"><a href="./">Criar outro sorteio</a></p>
+</section>
+
+<!-- Link quebrado -->
+<section id="telaErro" class="card revelar" hidden>
+  <h2>Esse link não funcionou 😕</h2>
+  <p>Ele pode ter sido cortado ao copiar. Peça o link de novo para quem fez o sorteio.</p>
+  <a class="botao principal" href="./">Ir para o início</a>
+</section>
+
+<!-- Confirmação "é você mesmo?" -->
+<div id="modal" class="modal" hidden>
+  <div class="card">
+    <h2 id="mPergunta"></h2>
+    <p>Só continue se for você. Ninguém mais pode olhar!</p>
+    <div class="botoes">
+      <button id="mSim" class="principal">Sou eu, mostrar</button>
+      <button id="mNao" class="secundario">Voltar</button>
+    </div>
+  </div>
+</div>
+
+<footer>Sem servidor: o sorteio acontece no seu navegador e não fica salvo em lugar nenhum.</footer>
+
+<script>
+// ==PURO== (funções sem tela; testáveis)
+function aleatorio(n) {
+  const a = new Uint32Array(1);
+  crypto.getRandomValues(a);
+  return a[0] % n;
+}
+
+// Embaralha até ninguém cair consigo mesmo (em média ~3 tentativas).
+function sortear(nomes) {
+  let idx;
+  do {
+    idx = nomes.map((_, i) => i);
+    for (let i = idx.length - 1; i > 0; i--) {
+      const j = aleatorio(i + 1);
+      [idx[i], idx[j]] = [idx[j], idx[i]];
+    }
+  } while (idx.some((v, i) => v === i));
+  return nomes.map((nome, i) => ({ de: nome, para: nomes[idx[i]] }));
+}
+
+function lerNomes(texto) {
+  return texto.split(/[\n,;]/).map(n => n.trim().replace(/\s+/g, ' ')).filter(Boolean);
+}
+
+function repetido(nomes) {
+  const vistos = new Set();
+  for (const n of nomes) {
+    const k = n.toLocaleLowerCase('pt-BR');
+    if (vistos.has(k)) return n;
+    vistos.add(k);
+  }
+  return null;
+}
+
+// Embaralha o conteúdo do link para o nome não aparecer escrito nele.
+function b64u(bytes) {
+  let s = '';
+  bytes.forEach(b => s += String.fromCharCode(b));
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function deb64u(str) {
+  str = str.replace(/-/g, '+').replace(/_/g, '/');
+  while (str.length % 4) str += '=';
+  return Uint8Array.from(atob(str), c => c.charCodeAt(0));
+}
+function mistura(i, chave) { return chave[i % 4] ^ ((i * 37 + 11) & 255); }
+
+function codificar(obj) {
+  const dados = new TextEncoder().encode(JSON.stringify(obj));
+  const chave = new Uint8Array(4);
+  crypto.getRandomValues(chave);
+  const out = new Uint8Array(4 + dados.length);
+  out.set(chave);
+  for (let i = 0; i < dados.length; i++) out[4 + i] = dados[i] ^ mistura(i, chave);
+  return b64u(out);
+}
+function decodificar(s) {
+  const b = deb64u(s);
+  const chave = b.slice(0, 4);
+  const dados = new Uint8Array(b.length - 4);
+  for (let i = 0; i < dados.length; i++) dados[i] = b[4 + i] ^ mistura(i, chave);
+  const o = JSON.parse(new TextDecoder().decode(dados));
+  if (!o || typeof o.d !== 'string' || typeof o.a !== 'string') throw new Error('link inválido');
+  return o;
+}
+// ==FIM==
+
+const $ = id => document.getElementById(id);
+const TELAS = ['telaCriar', 'telaLinks', 'telaPresencial', 'telaRevelar', 'telaErro'];
+let pares = [], meta = {}, vistos = new Set(), modoPresencial = false, atual = null;
+
+function mostrar(tela) {
+  TELAS.forEach(t => $(t).hidden = t !== tela);
+  window.scrollTo(0, 0);
+}
+
+function contar() {
+  const n = lerNomes($('nomes').value).length;
+  $('contador').textContent = n === 1 ? '1 pessoa' : `${n} pessoas`;
+}
+$('nomes').addEventListener('input', contar);
+
+function preparar() {
+  const nomes = lerNomes($('nomes').value);
+  $('erro').textContent = '';
+  if (nomes.length < 3) { $('erro').textContent = 'Precisa de pelo menos 3 pessoas.'; return false; }
+  const rep = repetido(nomes);
+  if (rep) { $('erro').textContent = `Nome repetido: "${rep}". Coloque um sobrenome ou inicial.`; return false; }
+  meta = { e: $('evento').value.trim(), v: $('valor').value.trim(), t: $('data').value.trim() };
+  pares = sortear(nomes);
+  return true;
+}
+
+// ---- Links ----
+function copiar(texto, botao) {
+  const ok = () => { botao.textContent = 'Copiado!'; botao.classList.add('copiado'); };
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(texto).then(ok, () => copiarVelho(texto, ok));
+  } else copiarVelho(texto, ok);
+}
+function copiarVelho(texto, ok) {
+  const t = document.createElement('textarea');
+  t.value = texto; document.body.appendChild(t); t.select();
+  try { document.execCommand('copy'); ok(); } catch (e) { prompt('Copie o link:', texto); }
+  t.remove();
+}
+
+$('bLinks').onclick = () => {
+  if (!preparar()) return;
+  const base = location.href.split('#')[0];
+  const lista = $('listaLinks');
+  lista.innerHTML = '';
+  for (const p of pares) {
+    const url = `${base}#s=${codificar({ d: p.de, a: p.para, ...meta })}`;
+    const titulo = meta.e || 'Amigo secreto';
+    const msg = `🎁 ${titulo}\nOi, ${p.de}! Abre esse link pra ver quem você tirou (é só seu, não mostra pra ninguém):\n${url}`;
+
+    const li = document.createElement('li');
+    const nome = document.createElement('span');
+    nome.className = 'nome'; nome.textContent = p.de;
+    const acoes = document.createElement('div');
+    acoes.className = 'acoes';
+    const bCopiar = document.createElement('button');
+    bCopiar.className = 'copiar'; bCopiar.textContent = 'Copiar link';
+    bCopiar.onclick = () => copiar(url, bCopiar);
+    const zap = document.createElement('a');
+    zap.className = 'botao zap'; zap.textContent = 'WhatsApp'; zap.target = '_blank'; zap.rel = 'noopener';
+    zap.href = 'https://wa.me/?text=' + encodeURIComponent(msg);
+    acoes.append(bCopiar, zap);
+    li.append(nome, acoes);
+    lista.appendChild(li);
+  }
+  $('avisoLocal').hidden = location.protocol !== 'file:';
+  pares = []; // não guarda o resultado na página
+  mostrar('telaLinks');
+};
+
+// ---- Passar o celular ----
+$('bPresencial').onclick = () => {
+  if (!preparar()) return;
+  vistos = new Set();
+  modoPresencial = true;
+  desenharGrade();
+  mostrar('telaPresencial');
+};
+
+function desenharGrade() {
+  const g = $('grade');
+  g.innerHTML = '';
+  pares.forEach((p, i) => {
+    const b = document.createElement('button');
+    b.textContent = p.de;
+    if (vistos.has(i)) b.classList.add('feito');
+    b.onclick = () => { atual = i; $('mPergunta').textContent = `Você é ${p.de}?`; $('modal').hidden = false; };
+    g.appendChild(b);
+  });
+  $('todosViram').hidden = vistos.size < pares.length;
+}
+
+$('mNao').onclick = () => { $('modal').hidden = true; atual = null; };
+$('mSim').onclick = () => {
+  $('modal').hidden = true;
+  const p = pares[atual];
+  revelar({ d: p.de, a: p.para, ...meta });
+};
+
+// ---- Revelar ----
+let nomeSorteado = '';
+function revelar(o) {
+  nomeSorteado = o.a;
+  $('rOla').textContent = `Oi, ${o.d}!`;
+  $('rEvento').textContent = o.e || '';
+  $('rNome').textContent = ''; // o nome só entra na página quando abre a caixa
+  $('rCaixa').classList.remove('aberta');
+  const info = [];
+  if (o.v) info.push(`💰 Valor: ${o.v}`);
+  if (o.t) info.push(`📅 Data: ${o.t}`);
+  $('rInfo').textContent = info.join('   ·   ');
+  $('rEsconder').hidden = true;
+  $('rEsconder').textContent = modoPresencial ? 'Esconder e passar o celular' : 'Esconder';
+  $('rCriar').hidden = modoPresencial;
+  mostrar('telaRevelar');
+}
+
+$('rCaixa').onclick = () => {
+  if ($('rCaixa').classList.contains('aberta')) return;
+  $('rNome').textContent = nomeSorteado;
+  $('rCaixa').classList.add('aberta');
+  $('rEsconder').hidden = false;
+  confete();
+};
+
+$('rEsconder').onclick = () => {
+  $('rNome').textContent = '';
+  $('rCaixa').classList.remove('aberta');
+  $('rEsconder').hidden = true;
+  if (modoPresencial) {
+    vistos.add(atual);
+    atual = null;
+    desenharGrade();
+    mostrar('telaPresencial');
+  }
+};
+
+function confete() {
+  const cores = ['#c8372d', '#e3b04b', '#fbf6ec', '#3fa56b', '#ffffff'];
+  for (let i = 0; i < 60; i++) {
+    const f = document.createElement('span');
+    f.className = 'floco';
+    f.style.left = Math.random() * 100 + 'vw';
+    f.style.background = cores[i % cores.length];
+    f.style.animationDuration = (2 + Math.random() * 2) + 's';
+    f.style.animationDelay = (Math.random() * .4) + 's';
+    document.body.appendChild(f);
+    setTimeout(() => f.remove(), 4600);
+  }
+}
+
+// ---- Novo sorteio ----
+document.querySelectorAll('.bNovo').forEach(b => b.onclick = () => {
+  if (!confirm('Começar outro sorteio? O sorteio atual some desta tela.')) return;
+  pares = []; vistos = new Set(); modoPresencial = false;
+  mostrar('telaCriar');
+});
+
+// ---- Início: link de alguém ou tela de criar ----
+function rota() {
+  const h = location.hash;
+  if (h.startsWith('#s=')) {
+    try { modoPresencial = false; revelar(decodificar(h.slice(3))); }
+    catch (e) { mostrar('telaErro'); }
+  } else {
+    mostrar('telaCriar');
+  }
+}
+window.addEventListener('hashchange', rota);
+contar();
+rota();
+</script>
+</body>
+</html>
